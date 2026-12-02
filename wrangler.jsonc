@@ -24,6 +24,6 @@
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://construye-leads.marketclick10.workers.dev",
     "EMAIL_FROM": "Construye Digital <correo@construyedigital.es>",
-    "META_GRAPH_API_VERSION": "v26.0"
+    "META_GRAPH_API_VERSION": "v27.0"
   }
 }
