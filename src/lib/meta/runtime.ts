@@ -3,6 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/server-env";
 import { runJobs } from "@/lib/jobs/runner";
 import { graphFromEnv, processLeadgen, type MetaDeps } from "./service";
+import { notifyNewLead } from "@/lib/notifications/handlers";
+import { publicEnv } from "@/lib/env";
 
 /** Dependencias reales (producción). */
 export function metaDeps(): MetaDeps {
@@ -11,12 +13,19 @@ export function metaDeps(): MetaDeps {
   return { admin: createAdminClient(), graph: graphFromEnv(env), encryptionKey: env.TOKEN_ENCRYPTION_KEY };
 }
 
-/** Manejadores de la cola disponibles hoy. Los avisos por email se añaden en la Fase 4. */
+/** Manejadores de la cola. */
 export function jobHandlers(deps: MetaDeps) {
   return {
     meta_fetch_lead: async (payload: unknown) => {
       const p = payload as { leadgenId: string; pageId: string; formId?: string | null };
       await processLeadgen(deps, p);
+    },
+    notify_new_lead: async (payload: unknown) => {
+      const env = serverEnv();
+      await notifyNewLead(
+        { admin: deps.admin, siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL, resendApiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM },
+        payload as { lead_id: string },
+      );
     },
     storage_delete: async (payload: unknown) => {
       const p = payload as { bucket: string; paths: string[] };

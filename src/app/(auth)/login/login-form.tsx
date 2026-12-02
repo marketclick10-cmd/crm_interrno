@@ -32,7 +32,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="email" value={email} />
       <FormMessage state={verifyState ?? requestState} />
-      <Field label={`Código enviado a ${email}`} htmlFor="token" hint="Si el email solo trae un enlace, ábrelo en este mismo navegador.">
+      <Field label={`Código enviado a ${email}`} htmlFor="token" hint="También puedes pulsar el botón del email.">
         <Input
           id="token" name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*"
           maxLength={7} required autoFocus placeholder="123456" className="text-center text-2xl tracking-[0.4em]"
