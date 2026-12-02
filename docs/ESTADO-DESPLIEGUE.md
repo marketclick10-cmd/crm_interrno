@@ -1,0 +1,36 @@
+# Estado del despliegue (para retomar en una sesión nueva)
+
+Fecha: 02/12/2026
+
+## Hecho
+- **Supabase (producción)**: proyecto `ghcfgmmctrznumagrlzi`, región `eu-central-1` (Fráncfort), plan Free.
+  - Migraciones `0100`–`0600` aplicadas y registradas en `supabase_migrations.schema_migrations`.
+  - Comprobado: 19 tablas, 29 políticas RLS, 8 tareas `pg_cron`, buckets `presupuestos`, `liquidaciones`, `marca`.
+  - Auth: registro público desactivado, OTP de 6 dígitos.
+  - **No** se pueden cambiar las plantillas de email en el plan Free sin SMTP propio: el email de acceso trae
+    solo un enlace (flujo PKCE, soportado en `/auth/confirm` con `?code=`). Con Resend (Fase 4) se activan las
+    plantillas en español de `supabase/templates/`.
+  - El correo por defecto de Supabase solo entrega a miembros del equipo de la organización de Supabase.
+  - **Sin datos de ejemplo** (base de datos limpia).
+- Netlify: se creó un sitio vacío `construye-crm-prueba` que **no se usa** (se puede borrar).
+
+## Pendiente (siguiente sesión)
+Requisitos: secretos de red del entorno `crm_interrno` para `api.supabase.com` y `api.cloudflare.com`.
+
+1. Leer las claves del proyecto: `GET https://api.supabase.com/v1/projects/ghcfgmmctrznumagrlzi/api-keys?reveal=true`
+   (publishable → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, secret → `SUPABASE_SECRET_KEY`).
+2. Generar `TOKEN_ENCRYPTION_KEY` (`openssl rand -base64 32`) y `CRON_SECRET`.
+3. Compilar con `NEXT_PUBLIC_SUPABASE_URL=https://ghcfgmmctrznumagrlzi.supabase.co`,
+   `NEXT_PUBLIC_SITE_URL=https://construye-leads.<subdominio>.workers.dev` y desplegar con
+   `npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy` (wrangler con token por el proxy).
+   Subir secretos con `npx wrangler secret put`. Ajustar `vars` de `wrangler.jsonc`.
+   Ojo: el binding `ratelimits` requiere que la cuenta lo tenga disponible; si el deploy falla por ello, quitarlo.
+4. Supabase Auth (`PATCH /v1/projects/{ref}/config/auth`): `site_url` y `uri_allow_list` con la URL de workers.dev
+   (`…/auth/confirm`).
+5. Vault (SQL vía `POST /v1/projects/{ref}/database/query`):
+   `select vault.create_secret('<url>', 'app_base_url'); select vault.create_secret('<CRON_SECRET>', 'cron_secret');`
+6. Crear el usuario admin de agencia con el email que indique Zakaria (el de su cuenta de Supabase):
+   `POST https://ghcfgmmctrznumagrlzi.supabase.co/auth/v1/admin/users` no está permitido por la red →
+   hacerlo por SQL o añadir el host `ghcfgmmctrznumagrlzi.supabase.co` al entorno; después
+   `insert into public.agency_members (user_id) …`.
+7. Probar el login y el panel en la URL publicada.
