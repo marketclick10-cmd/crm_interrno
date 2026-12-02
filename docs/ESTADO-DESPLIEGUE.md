@@ -1,3 +1,27 @@
+# Estado actual (resumen para retomar)
+
+- CRM: https://construye-leads.marketclick10.workers.dev · admin agencia: email de la cuenta de Supabase de Zakaria.
+- Supabase `ghcfgmmctrznumagrlzi` (eu-central-1). Migraciones 0100–0700 aplicadas.
+- Correo: Resend con dominio `construyedigital.es` verificado (DNS en IONOS); SMTP de Supabase con Resend;
+  plantillas en español; aviso de lead nuevo funcionando (probado).
+- Secretos del Worker: CRON_SECRET, META_APP_ID (2033331850605348), META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN,
+  RESEND_API_KEY, SUPABASE_SECRET_KEY, TOKEN_ENCRYPTION_KEY.
+- Meta: app «Construye Digital CRM» (2033331850605348, modo desarrollo), webhook Page→leadgen verificado y probado
+  (llega firmado al CRM). Usuario del sistema `crm_bernat` con la app asignada.
+- «Empresa de prueba (borrar)» con un lead de prueba en producción: se puede borrar.
+
+## Pendiente
+1. Generar/guardar el token del usuario del sistema (caducidad «Nunca», 6 permisos de Lead Ads).
+2. Verificación del negocio del portfolio de Construye Digital (salía «Sin verificar»).
+3. Textos legales reales en /privacidad y /aviso-legal.
+4. Revisión de la app (leads_retrieval, acceso avanzado) y pasar a «En producción».
+5. Publicar el cambio a Graph API v27.0 (ya en el repo; el despliegue dio 429 de Cloudflare).
+6. Antes de la Fase 3: el Worker está a 2,8/3 MB (plan Free). Conectar Workers Builds a GitHub o plan de pago.
+7. Primer cliente: alta + invitación, asignar su página a `crm_bernat`, pegar ID de página + token en
+   «Conexión con Meta», Probar conexión, Suscribir página, prueba con la herramienta de leads de prueba de Meta.
+
+---
+
 # Estado del despliegue
 
 ## ✅ PUBLICADO: https://construye-leads.marketclick10.workers.dev
