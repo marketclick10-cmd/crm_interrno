@@ -56,3 +56,20 @@ export async function companyOverview() {
     };
   });
 }
+
+/** Alertas técnicas: conexiones de Meta caídas, formularios nuevos detectados y cola atascada. */
+export async function integrationAlerts() {
+  const supabase = await createClient();
+  const [conns, autoForms, health] = await Promise.all([
+    supabase.from("lead_connections").select("id, company_id, external_account_name, status, last_error, companies(trade_name)").in("status", ["error", "token_caducado", "pendiente"]),
+    supabase.from("lead_connection_forms").select("id, company_id, external_form_id, companies(trade_name)").eq("auto_detected", true).is("name", null),
+    supabase.rpc("jobs_health"),
+  ]);
+  const metaJobs = (health.data ?? []).find((j) => j.kind === "meta_fetch_lead");
+  return {
+    connections: conns.data ?? [],
+    autoForms: autoForms.data ?? [],
+    failedMetaJobs: Number(metaJobs?.failed ?? 0),
+    stuckMetaJobs: metaJobs?.oldest_pending && Date.now() - new Date(metaJobs.oldest_pending).getTime() > 15 * 60_000 ? Number(metaJobs.pending) : 0,
+  };
+}

@@ -13,6 +13,7 @@ beforeAll(async () => {
   await admin.from("agency_members").insert({ user_id: agency.id });
 });
 
+const idSuffix = String(Date.now()).slice(-10);
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const monthsAgo = (m: number) => { const d = new Date(); d.setMonth(d.getMonth() - m); return d.toISOString(); };
 
@@ -160,10 +161,10 @@ describe("comisiones y ventana de atribución", () => {
 
 describe("entrada de leads: idempotencia y duplicados", () => {
   it("el mismo ID de Meta no crea dos leads", async () => {
-    const first = await ingest(company, { external_id: "8800000000001" });
-    const again = await ingest(company, { external_id: "8800000000001", full_name: "Reenvío" });
+    const first = await ingest(company, { external_id: `88${idSuffix}1` });
+    const again = await ingest(company, { external_id: `88${idSuffix}1`, full_name: "Reenvío" });
     expect(again).toMatchObject({ lead_id: first.lead_id, was_created: false });
-    const { count } = await admin.from("leads").select("*", { count: "exact", head: true }).eq("external_id", "8800000000001");
+    const { count } = await admin.from("leads").select("*", { count: "exact", head: true }).eq("external_id", `88${idSuffix}1`);
     expect(count).toBe(1);
   });
 
@@ -195,7 +196,7 @@ describe("entrada de leads: idempotencia y duplicados", () => {
   });
 
   it("webhooks simultáneos del mismo lead: uno solo", async () => {
-    const results = await Promise.all([1, 2, 3, 4].map(() => ingest(company, { external_id: "8800000000099" })));
+    const results = await Promise.all([1, 2, 3, 4].map(() => ingest(company, { external_id: `88${idSuffix}9` })));
     expect(results.filter((r) => r.was_created)).toHaveLength(1);
   });
 });

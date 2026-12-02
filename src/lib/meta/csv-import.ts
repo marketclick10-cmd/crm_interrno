@@ -47,7 +47,7 @@ export function normalizeHeader(h: string): string {
     .replace(/\s+/g, "_");
 }
 
-const ALIASES: Record<string, keyof CsvLead | "first_name" | "last_name" | "ignore"> = {
+export const ALIASES: Record<string, keyof CsvLead | "first_name" | "last_name" | "ignore"> = {
   id: "external_id", lead_id: "external_id", leadgen_id: "external_id",
   created_time: "external_created_at", fecha_de_creacion: "external_created_at", hora_de_creacion: "external_created_at",
   campaign_id: "campaign_id", campaign_name: "campaign_name", nombre_de_la_campana: "campaign_name",
@@ -78,7 +78,7 @@ function parseDate(v: string): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-function humanize(header: string): string {
+export function humanize(header: string): string {
   const s = header.replace(/^﻿/, "").replace(/_/g, " ").trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -102,33 +102,45 @@ export function parseMetaCsv(text: string): CsvParseResult {
   const answerColumns = columns.filter((c) => !mapping.get(c));
   const errors = parsed.errors.slice(0, 5).map((e) => `Fila ${(e.row ?? 0) + 2}: ${e.message}`);
 
-  const rows: CsvLead[] = parsed.data.map((record) => {
-    const lead: CsvLead = {
-      external_id: null, external_created_at: null, campaign_id: null, campaign_name: null, adset_id: null,
-      adset_name: null, ad_id: null, ad_name: null, external_form_id: null, form_name: null, platform: null,
-      is_organic: null, full_name: null, phone_raw: null, email: null, municipality: null, postal_code: null,
-      form_answers: [],
-    };
-    let first = "";
-    let last = "";
-    for (const [col, rawValue] of Object.entries(record)) {
-      const value = stripMetaPrefix(String(rawValue ?? ""));
-      if (!value) continue;
-      const key = mapping.get(col);
-      if (key === "ignore") continue;
-      if (!key) {
-        lead.form_answers.push({ pregunta: humanize(col), respuesta: value });
-      } else if (key === "first_name") first = value;
-      else if (key === "last_name") last = value;
-      else if (key === "external_created_at") lead.external_created_at = parseDate(value);
-      else if (key === "is_organic") lead.is_organic = /^(true|1|si|sí|yes)$/i.test(value);
-      else if (key === "email") lead.email = value.toLowerCase();
-      else if (key === "form_answers") continue;
-      else lead[key] = value;
-    }
-    if (!lead.full_name && (first || last)) lead.full_name = `${first} ${last}`.trim();
-    return lead;
-  });
+  const rows: CsvLead[] = parsed.data.map((record) => recordToLead(Object.entries(record), (col) => mapping.get(col)));
 
   return { rows: rows.filter((r) => r.full_name || r.phone_raw || r.email), columns, answerColumns, errors };
+}
+
+export function emptyLead(): CsvLead {
+  return {
+    external_id: null, external_created_at: null, campaign_id: null, campaign_name: null, adset_id: null,
+    adset_name: null, ad_id: null, ad_name: null, external_form_id: null, form_name: null, platform: null,
+    is_organic: null, full_name: null, phone_raw: null, email: null, municipality: null, postal_code: null,
+    form_answers: [],
+  };
+}
+
+/**
+ * Convierte pares (campo, valor) en un lead normalizado. Lo usan tanto la
+ * importación CSV como la lectura por API (field_data de la Graph API).
+ */
+export function recordToLead(
+  entries: Array<[string, unknown]>,
+  keyFor: (col: string) => (typeof ALIASES)[string] | undefined = (col) => ALIASES[normalizeHeader(col)],
+): CsvLead {
+  const lead = emptyLead();
+  let first = "";
+  let last = "";
+  for (const [col, rawValue] of entries) {
+    const value = stripMetaPrefix(String(rawValue ?? ""));
+    if (!value) continue;
+    const key = keyFor(col);
+    if (key === "ignore") continue;
+    if (!key) lead.form_answers.push({ pregunta: humanize(col), respuesta: value });
+    else if (key === "first_name") first = value;
+    else if (key === "last_name") last = value;
+    else if (key === "external_created_at") lead.external_created_at = parseDate(value);
+    else if (key === "is_organic") lead.is_organic = /^(true|1|si|sí|yes)$/i.test(value);
+    else if (key === "email") lead.email = value.toLowerCase();
+    else if (key === "form_answers") continue;
+    else lead[key] = value;
+  }
+  if (!lead.full_name && (first || last)) lead.full_name = `${first} ${last}`.trim();
+  return lead;
 }

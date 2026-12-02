@@ -15,6 +15,11 @@
   // Ejecutar el Worker cerca de la base de datos (Supabase UE).
   "placement": { "mode": "smart" },
   "observability": { "enabled": true },
+  // Límites de peticiones (binding Rate Limiting de Workers). Ver src/lib/rate-limit.ts
+  "ratelimits": [
+    { "name": "WEBHOOK_LIMITER", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
+    { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ],
   // Variables NO secretas. Los secretos se suben con `wrangler secret put`.
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://panel.construyedigital.es",

@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: 60_000,
   use: { baseURL: "http://localhost:3000", trace: "off", locale: "es-ES", timezoneId: "Europe/Madrid" },
   projects: [
-    { name: "movil", use: { ...devices["Pixel 7"] }, testMatch: /reformista/ },
+    { name: "movil", use: { ...devices["Pixel 7"] }, testMatch: /reformista|meta-webhook/ },
     { name: "escritorio", use: { ...devices["Desktop Chrome"] }, testMatch: /agencia/ },
   ],
   webServer: { command: "npm run dev", url: "http://localhost:3000/login", reuseExistingServer: true, timeout: 120_000 },

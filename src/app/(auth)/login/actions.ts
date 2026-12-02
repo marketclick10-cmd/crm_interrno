@@ -1,5 +1,7 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
@@ -16,6 +18,9 @@ function safeNext(next: FormDataEntryValue | null): string {
 export async function requestCode(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return fail("Escribe un email válido.");
+  if (!(await allowRequest("LOGIN_LIMITER", clientIp(await headers())))) {
+    return fail("Demasiados intentos. Espera un minuto y vuelve a intentarlo.");
+  }
   const supabase = await createClient();
   const next = safeNext(formData.get("next"));
   const { error } = await supabase.auth.signInWithOtp({
@@ -36,6 +41,9 @@ export async function verifyCode(_prev: ActionState, formData: FormData): Promis
   const email = emailSchema.safeParse(formData.get("email"));
   const token = String(formData.get("token") ?? "").replace(/\D/g, "");
   if (!email.success || token.length < 6) return fail("Escribe el código de 6 dígitos.", undefined);
+  if (!(await allowRequest("LOGIN_LIMITER", clientIp(await headers())))) {
+    return { ok: false, message: "Demasiados intentos. Espera un minuto.", data: { email: email.data } };
+  }
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email: email.data, token, type: "email" });
   if (error) {

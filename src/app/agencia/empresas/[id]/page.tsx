@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { requireAgency } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CompanySettingsForm, EditCompanyForm, InviteMemberForm } from "@/components/agency/company-forms";
 import { removeCompanyMember } from "@/lib/actions/companies";
+import { formatDateTime } from "@/lib/domain/dates";
 
 export const metadata: Metadata = { title: "Empresa" };
 
@@ -65,13 +66,19 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
             <InviteMemberForm companyId={id} allowOwner />
           </Card>
           <Card>
-            <CardTitle>Conexión con Meta</CardTitle>
+            <CardTitle action={<ButtonLink href={`/agencia/empresas/${id}/meta` as Route} variant="secondary" size="sm">{(connections ?? []).length ? "Gestionar" : "Conectar"}</ButtonLink>}>
+              Conexión con Meta
+            </CardTitle>
             {(connections ?? []).length > 0 ? (
               <ul className="space-y-1 text-sm">
-                {connections!.map((c) => <li key={c.id}>{c.external_account_name} · <span className="text-stone-500">{c.status}</span></li>)}
+                {connections!.map((c) => (
+                  <li key={c.id}>
+                    {c.external_account_name ?? "Página"} · <span className={c.status === "activa" ? "text-emerald-700" : "text-rose-700"}>{c.status.replace("_", " ")}</span>
+                    {c.last_lead_at ? <span className="text-stone-500"> · último lead {formatDateTime(c.last_lead_at)}</span> : null}
+                  </li>
+                ))}
               </ul>
-            ) : <p className="text-sm text-stone-600">Sin conexión.</p>}
-            <p className="mt-2 text-xs text-stone-500">La pantalla de conexión y la recepción automática llegan en la Fase 2. Mientras tanto, usa la importación CSV.</p>
+            ) : <p className="text-sm text-stone-600">Sin conexión. Mientras tanto puedes importar el CSV de Meta.</p>}
           </Card>
         </div>
       </div>

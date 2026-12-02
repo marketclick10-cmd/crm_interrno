@@ -519,7 +519,7 @@ isOneToOne: false
             }[]
                            },
 "jobs_claim":
-{ Args: { "p_limit"?: number }; Returns: {
+{ Args: { "p_kinds"?: (string)[],"p_limit"?: number }; Returns: {
               "attempts": number,
 "created_at": string,
 "dedupe_key": string | null,
@@ -541,6 +541,11 @@ isOneToOne: false
       } },
 "jobs_finish":
 { Args: { "p_error"?: string,"p_job_id": number }; Returns: undefined
+                           },
+"jobs_health":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "failed": number,"kind": string,"oldest_pending": string,"pending": number
+            }[]
                            },
 "lead_add_note":
 { Args: { "p_lead_id": string,"p_note": string }; Returns: undefined

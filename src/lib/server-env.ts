@@ -14,6 +14,8 @@ const schema = z.object({
   META_APP_ID: z.string().optional(),
   META_APP_SECRET: z.string().optional(),
   META_WEBHOOK_VERIFY_TOKEN: z.string().optional(),
+  /** Solo para tests contra un servidor de Meta simulado. */
+  META_GRAPH_BASE_URL: z.url().optional(),
   TOKEN_ENCRYPTION_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
 });
