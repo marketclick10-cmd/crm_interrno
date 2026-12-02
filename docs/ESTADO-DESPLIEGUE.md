@@ -14,7 +14,17 @@ Fecha: 02/12/2026
   - **Sin datos de ejemplo** (base de datos limpia).
 - Netlify: se creó un sitio vacío `construye-crm-prueba` que **no se usa** (se puede borrar).
 
-## Pendiente (siguiente sesión)
+## Hecho además (misma sesión)
+- Cloudflare: Worker `construye-leads` creado en la cuenta, workers.dev activado
+  (https://construye-leads.marketclick10.workers.dev), bindings de rate limiting aceptados por la cuenta.
+- Secretos del Worker: `SUPABASE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`.
+- Vault: `app_base_url` y `cron_secret`. Auth: `site_url` y `uri_allow_list` con la URL de workers.dev.
+- `.env.production` (solo valores públicos) para que Cloudflare compile desde GitHub.
+- `wrangler deploy` desde la sesión en la nube NO funciona: el proxy sustituye el JWT de subida de assets por
+  el token (401 en `/workers/assets/upload`). Se publica con **Workers Builds** conectado al repositorio:
+  build `npx opennextjs-cloudflare build`, deploy `npx wrangler deploy`, rama `main`.
+
+## Pendiente (versión anterior de esta lista, por si hay que rehacerlo)
 Requisitos: secretos de red del entorno `crm_interrno` para `api.supabase.com` y `api.cloudflare.com`.
 
 1. Leer las claves del proyecto: `GET https://api.supabase.com/v1/projects/ghcfgmmctrznumagrlzi/api-keys?reveal=true`
