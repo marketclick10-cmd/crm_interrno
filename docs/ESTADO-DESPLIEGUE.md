@@ -1,4 +1,20 @@
-# Estado del despliegue (para retomar en una sesión nueva)
+# Estado del despliegue
+
+## ✅ PUBLICADO: https://construye-leads.marketclick10.workers.dev
+- Publicado desde la sesión en la nube con `npm run cf:build` + `npm run cf:deploy:embedded`
+  (estáticos incrustados en el Worker; ver `scripts/cf-embed-assets.mjs`). Compilar con las variables de
+  `.env.production` y SIN `.env.local` (moverlo antes de compilar).
+- Comprobado en producción: login con enlace generado, 6 pantallas de agencia, alta de empresa, sin errores JS,
+  cron `/api/cron/jobs` respondiendo 200 cada minuto.
+- Migración `0700` (permisos de `service_role`) aplicada: en proyectos nuevos de Supabase no se conceden solos.
+- Usuario admin de agencia: el email de la cuenta de Supabase de Zakaria. Base de datos sin datos de ejemplo.
+- Limitación actual: el correo por defecto de Supabase solo entrega a miembros del equipo de Supabase y con
+  límite de envíos por hora. Para invitar a reformistas hace falta SMTP propio (Resend, Fase 4).
+- Pendiente opcional: conectar Workers Builds a GitHub (despliegue automático en cada push) y volver a
+  `wrangler.jsonc` con binding de assets.
+
+---
+
 
 Fecha: 02/12/2026
 

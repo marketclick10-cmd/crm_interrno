@@ -233,6 +233,8 @@ La configuración está en la migración `0400` y en *Despliegue*, paso 3.
 
 ## Despliegue
 
+> **Publicado en pruebas:** https://construye-leads.marketclick10.workers.dev (ver `docs/ESTADO-DESPLIEGUE.md`).
+
 Lo completa la Fase 5, con checklist. Ya está probado que la app compila con OpenNext y funciona en el runtime de Workers en local (los tests e2e pasan contra `wrangler dev`).
 
 1. **Supabase de producción:** crea el proyecto en la UE (París o Fráncfort) y aplica las migraciones:
