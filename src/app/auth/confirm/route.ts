@@ -10,9 +10,18 @@ export async function GET(request: NextRequest) {
   const nextParam = searchParams.get("next") ?? "/";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
+  const code = searchParams.get("code");
+  const supabase = await createClient();
+
+  // Plantillas propias (token_hash): funcionan desde cualquier navegador.
   if (tokenHash && type && ["email", "invite", "magiclink"].includes(type)) {
-    const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) return NextResponse.redirect(new URL(next, request.url));
+  }
+  // Plantilla por defecto de Supabase (flujo PKCE con ?code=): debe abrirse en el
+  // mismo navegador en el que se pidió el acceso.
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, request.url));
   }
   return NextResponse.redirect(new URL("/login?error=enlace", request.url));
