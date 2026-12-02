@@ -84,3 +84,11 @@ Requisitos: secretos de red del entorno `crm_interrno` para `api.supabase.com` y
    hacerlo por SQL o añadir el host `ghcfgmmctrznumagrlzi.supabase.co` al entorno; después
    `insert into public.agency_members (user_id) …`.
 7. Probar el login y el panel en la URL publicada.
+
+## Aviso: bloqueos de LaLiga (2/12/2026)
+
+Durante los partidos, Vodafone, Orange, MásMóvil y DIGI bloquean las IP de Cloudflare
+(104.21.16.1 y 104.21.32.1) y el CRM no carga en España (ERR_QUIC_PROTOCOL_ERROR o la página se queda en blanco).
+El CRM sigue funcionando; el problema es la red del usuario. Comprobación: https://hayahora.futbol
+Solución propuesta (pendiente, el usuario la ha aplazado): mover la web a Netlify sin tocar Supabase.
+Mientras tanto: WARP (1.1.1.1) en modo normal, o esperar a que acabe el partido.
