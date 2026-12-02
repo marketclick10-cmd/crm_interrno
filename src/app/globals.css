@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Paleta: neutros cálidos + naranja «obra» como color de marca. */
+@theme {
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+}
+
+/* Etiquetas de estado */
+@utility tone-blue { @apply bg-sky-100 text-sky-800 ring-sky-200; }
+@utility tone-indigo { @apply bg-indigo-100 text-indigo-800 ring-indigo-200; }
+@utility tone-violet { @apply bg-violet-100 text-violet-800 ring-violet-200; }
+@utility tone-amber { @apply bg-amber-100 text-amber-900 ring-amber-200; }
+@utility tone-green { @apply bg-emerald-100 text-emerald-800 ring-emerald-200; }
+@utility tone-red { @apply bg-rose-100 text-rose-800 ring-rose-200; }
+@utility tone-gray { @apply bg-stone-200 text-stone-700 ring-stone-300; }
+
+/* Respeta el área segura del iPhone en la barra inferior */
+.pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }

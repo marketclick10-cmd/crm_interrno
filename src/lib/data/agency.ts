@@ -1,0 +1,58 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { startOfMonthMadridISO, todayMadrid } from "@/lib/domain/dates";
+import { toCents } from "@/lib/domain/money";
+import { OPEN_STATUSES } from "@/lib/domain/lead-status";
+
+export async function listCompanies() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("companies")
+    .select("id, trade_name, status, joined_on, service_area, company_settings(commission_rate)")
+    .order("trade_name");
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Resumen por empresa para el dashboard de agencia. */
+export async function companyOverview() {
+  const supabase = await createClient();
+  const monthFrom = startOfMonthMadridISO();
+  const monthStart = todayMadrid().slice(0, 8) + "01";
+  const [companies, monthLeads, openLeads, monthComm, pendingComm] = await Promise.all([
+    supabase.from("companies").select("id, trade_name, status, company_settings(status_update_deadline_days, escalation_days, quote_followup_days)").order("trade_name"),
+    supabase.from("leads").select("company_id, status, received_at, first_response_at").eq("is_duplicate", false).gte("received_at", monthFrom),
+    supabase.from("leads").select("company_id, status, last_status_change_at").eq("is_duplicate", false).in("status", [...OPEN_STATUSES]),
+    supabase.from("commissions").select("company_id, commission_amount, base_amount").is("voided_at", null).gte("accepted_on", monthStart),
+    supabase.from("commissions").select("company_id, commission_amount").is("voided_at", null).is("settlement_id", null),
+  ]);
+
+  const now = Date.now();
+  return (companies.data ?? []).map((c) => {
+    const s = c.company_settings;
+    const deadlineDays = s?.status_update_deadline_days ?? 3;
+    const quoteDays = s?.quote_followup_days ?? 15;
+    const leads = (monthLeads.data ?? []).filter((l) => l.company_id === c.id);
+    const open = (openLeads.data ?? []).filter((l) => l.company_id === c.id);
+    const stale = open.filter((l) => {
+      const limit = (l.status === "presupuesto_enviado" ? quoteDays : deadlineDays) * 86_400_000;
+      return now - new Date(l.last_status_change_at).getTime() > limit;
+    });
+    const comm = (monthComm.data ?? []).filter((x) => x.company_id === c.id);
+    return {
+      id: c.id,
+      name: c.trade_name,
+      status: c.status,
+      leadsMonth: leads.length,
+      uncontacted: open.filter((l) => l.status === "nuevo").length,
+      contactedIn24h: leads.filter(
+        (l) => l.first_response_at && new Date(l.first_response_at).getTime() - new Date(l.received_at).getTime() <= 86_400_000,
+      ).length,
+      stale: stale.length,
+      acceptedMonth: comm.length,
+      acceptedAmountMonthCents: comm.reduce((t, x) => t + toCents(x.base_amount), 0),
+      commissionMonthCents: comm.reduce((t, x) => t + toCents(x.commission_amount), 0),
+      commissionPendingCents: (pendingComm.data ?? []).filter((x) => x.company_id === c.id).reduce((t, x) => t + toCents(x.commission_amount), 0),
+    };
+  });
+}

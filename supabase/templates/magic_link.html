@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+  <body style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; max-width: 480px; margin: 0 auto; padding: 24px;">
+    <h2 style="margin: 0 0 16px;">Tu código de acceso</h2>
+    <p>Escribe este código en la pantalla de acceso del panel de Construye Digital:</p>
+    <p style="font-size: 32px; font-weight: bold; letter-spacing: 6px; margin: 24px 0;">{{ .Token }}</p>
+    <p>O, si lo prefieres, entra directamente con este botón:</p>
+    <p>
+      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+         style="display: inline-block; background: #ea580c; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+        Entrar en el panel
+      </a>
+    </p>
+    <p style="color: #6b7280; font-size: 13px;">El código caduca en 1 hora. Si no has pedido acceder, ignora este email.</p>
+  </body>
+</html>

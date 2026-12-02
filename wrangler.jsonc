@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "construye-leads",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Autorreferencia que necesita OpenNext; el nombre debe coincidir con "name".
+    { "binding": "WORKER_SELF_REFERENCE", "service": "construye-leads" }
+  ],
+  // Ejecutar el Worker cerca de la base de datos (Supabase UE).
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true },
+  // Variables NO secretas. Los secretos se suben con `wrangler secret put`.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://panel.construyedigital.es",
+    "EMAIL_FROM": "Construye Digital <correo@construyedigital.es>",
+    "META_GRAPH_API_VERSION": "v26.0"
+  }
+}
