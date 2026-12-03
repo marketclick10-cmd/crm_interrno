@@ -1,7 +1,7 @@
 # Estado actual (resumen para retomar)
 
 - CRM: https://construye-leads.marketclick10.workers.dev · admin agencia: email de la cuenta de Supabase de Zakaria.
-- Supabase `ghcfgmmctrznumagrlzi` (eu-central-1). Migraciones 0100–0700 aplicadas.
+- Supabase `ghcfgmmctrznumagrlzi` (eu-central-1). Migraciones 0100–0800 aplicadas (0800 = borrar empresas, aplicada a mano en el editor SQL el 3/12/2026). Workers Builds NO aplica migraciones: cada migración nueva hay que aplicarla aparte.
 - Correo: Resend con dominio `construyedigital.es` verificado (DNS en IONOS); SMTP de Supabase con Resend;
   plantillas en español; aviso de lead nuevo funcionando (probado).
 - Secretos del Worker: CRON_SECRET, META_APP_ID (2033331850605348), META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN,
