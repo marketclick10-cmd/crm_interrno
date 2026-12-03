@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, PageHeader } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CompanySettingsForm, EditCompanyForm, InviteMemberForm } from "@/components/agency/company-forms";
+import { CompanySettingsForm, DeleteCompanyForm, EditCompanyForm, InviteMemberForm } from "@/components/agency/company-forms";
 import { removeCompanyMember } from "@/lib/actions/companies";
 import { formatDateTime } from "@/lib/domain/dates";
 
@@ -17,10 +17,12 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
   const { creada } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [{ data: company }, { data: members }, { data: connections }] = await Promise.all([
+  const [{ data: company }, { data: members }, { data: connections }, { count: commissions }, { count: settlements }] = await Promise.all([
     supabase.from("companies").select("*, company_settings(*)").eq("id", id).maybeSingle(),
     supabase.from("company_members").select("user_id, role, created_at, profiles!company_members_user_id_fkey(full_name, email)").eq("company_id", id).order("created_at"),
     supabase.from("lead_connections").select("id, external_account_name, status, last_lead_at").eq("company_id", id),
+    supabase.from("commissions").select("id", { count: "exact", head: true }).eq("company_id", id),
+    supabase.from("settlements").select("id", { count: "exact", head: true }).eq("company_id", id),
   ]);
   if (!company || !company.company_settings) notFound();
 
@@ -79,6 +81,10 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
                 ))}
               </ul>
             ) : <p className="text-sm text-stone-600">Sin conexión. Mientras tanto puedes importar el CSV de Meta.</p>}
+          </Card>
+          <Card className="ring-rose-200">
+            <CardTitle>Zona de peligro</CardTitle>
+            <DeleteCompanyForm companyId={id} companyName={company.trade_name} blocked={(commissions ?? 0) + (settlements ?? 0) > 0} />
           </Card>
         </div>
       </div>

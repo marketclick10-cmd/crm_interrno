@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgency, requireViewer } from "@/lib/auth/session";
 import { ensureInvitedUser } from "@/lib/users";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { companyDataSchema, companySettingsSchema, inviteSchema } from "@/lib/validation/company";
 import { dbErrorMessage, fail, fromZodError, ok, type ActionState } from "./result";
 
@@ -115,4 +116,35 @@ export async function removeCompanyMember(formData: FormData) {
   // RLS: la agencia puede quitar a cualquiera; el titular, solo a empleados.
   await supabase.from("company_members").delete().eq("company_id", companyId).eq("user_id", userId);
   revalidatePath(`/agencia/empresas/${companyId}`);
+}
+
+/**
+ * Borrado definitivo de una empresa (solo agencia). La base de datos lo impide si
+ * tiene comisiones o liquidaciones; exige escribir el nombre comercial exacto.
+ */
+export async function deleteCompany(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAgency();
+  const id = z.uuid().safeParse(formData.get("company_id"));
+  const confirmName = String(formData.get("confirm_name") ?? "");
+  if (!id.success) return fail("Empresa no válida.");
+  if (!confirmName.trim()) return fail("Escribe el nombre de la empresa para confirmar.");
+
+  const supabase = await createClient();
+  const { data: files, error } = await supabase.rpc("agency_delete_company", {
+    p_company_id: id.data,
+    p_confirm_name: confirmName,
+  });
+  if (error) return fail(dbErrorMessage(error));
+
+  // Archivos de presupuestos de la empresa borrada (Storage privado).
+  const paths = (files ?? []).filter(Boolean);
+  if (paths.length) {
+    const admin = createAdminClient();
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error: sErr } = await admin.storage.from("presupuestos").remove(paths.slice(i, i + 100));
+      if (sErr) console.error("[delete-company] storage", sErr.message);
+    }
+  }
+  revalidatePath("/agencia", "layout");
+  redirect("/agencia/empresas?borrada=1");
 }

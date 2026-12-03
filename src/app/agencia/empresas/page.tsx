@@ -12,12 +12,14 @@ export const metadata: Metadata = { title: "Empresas" };
 
 const STATUS_TONE = { activa: "tone-green", pausada: "tone-amber", baja: "tone-gray" } as const;
 
-export default async function CompaniesPage() {
+export default async function CompaniesPage({ searchParams }: PageProps<"/agencia/empresas">) {
   await requireAgency();
   const companies = await listCompanies();
+  const { borrada } = await searchParams;
   return (
     <>
       <PageHeader title="Empresas" subtitle={`${companies.length} empresas cliente`} actions={<ButtonLink href="/agencia/empresas/nueva">+ Nueva empresa</ButtonLink>} />
+      {borrada ? <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Empresa borrada.</p> : null}
       {companies.length === 0 ? (
         <EmptyState title="Aún no hay empresas" />
       ) : (

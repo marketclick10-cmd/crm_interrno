@@ -490,6 +490,9 @@ isOneToOne: false
             "audit_access":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id": string,"p_entity_type": string }; Returns: undefined
                            },
+"agency_delete_company":
+{ Args: { "p_company_id": string,"p_confirm_name": string }; Returns: string[]
+                           },
 "commission_void":
 { Args: { "p_commission_id": string,"p_reason": string }; Returns: {
               "accepted_on": string,

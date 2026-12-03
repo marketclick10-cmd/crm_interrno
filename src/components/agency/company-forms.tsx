@@ -4,7 +4,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Card, CardTitle } from "@/components/ui/card";
-import { createCompany, inviteCompanyMember, updateCompany, updateCompanySettings } from "@/lib/actions/companies";
+import { createCompany, deleteCompany, inviteCompanyMember, updateCompany, updateCompanySettings } from "@/lib/actions/companies";
 import type { ActionState } from "@/lib/actions/result";
 
 export interface CompanyValues {
@@ -165,6 +165,33 @@ export function InviteMemberForm({ companyId, allowOwner }: { companyId: string;
         </Field>
       </div>
       <SubmitButton variant="secondary" pendingText="Enviando…">Enviar invitación</SubmitButton>
+    </form>
+  );
+}
+
+/** Zona de peligro: borrado definitivo, confirmando con el nombre comercial. */
+export function DeleteCompanyForm({ companyId, companyName, blocked }: { companyId: string; companyName: string; blocked: boolean }) {
+  const [state, action] = useActionState(deleteCompany, null);
+  if (blocked) {
+    return (
+      <p className="text-sm text-stone-600">
+        Esta empresa tiene comisiones o liquidaciones, así que no se puede borrar: el historial del dinero se conserva.
+        Si ya no trabajas con ella, cambia su estado a <strong>Baja</strong> en «Datos».
+      </p>
+    );
+  }
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="company_id" value={companyId} />
+      <p className="text-sm text-stone-700">
+        Borra la empresa con <strong>todos sus leads, presupuestos, archivos, usuarios asignados y la conexión con Meta</strong>.
+        No se puede deshacer. Úsalo para empresas de prueba o clientes que no llegaron a empezar.
+      </p>
+      <FormMessage state={state} />
+      <Field label={`Para confirmar, escribe «${companyName}»`} htmlFor="confirm_name">
+        <Input id="confirm_name" name="confirm_name" autoComplete="off" required />
+      </Field>
+      <SubmitButton variant="danger" pendingText="Borrando…">Borrar empresa definitivamente</SubmitButton>
     </form>
   );
 }
