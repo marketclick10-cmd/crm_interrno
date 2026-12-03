@@ -9,18 +9,21 @@ import type { ConnectionCheck } from "@/lib/meta/service";
 
 export function MetaConnectionForm({ companyId, current }: {
   companyId: string;
-  current: { page_id: string; page_name: string | null; has_token: boolean } | null;
+  current: { id: string; page_id: string; page_name: string | null; has_token: boolean; has_leads: boolean } | null;
 }) {
   const [state, action] = useActionState(saveMetaConnection, null);
   const e = state?.fieldErrors ?? {};
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="company_id" value={companyId} />
+      {current ? <input type="hidden" name="connection_id" value={current.id} /> : null}
       <FormMessage state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="ID de la página de Facebook *" htmlFor="page_id" errors={e.page_id}
-          hint="En la página: Información → Transparencia de la página, o en Business Suite → Configuración.">
-          <Input id="page_id" name="page_id" inputMode="numeric" required defaultValue={current?.page_id} readOnly={Boolean(current)} />
+          hint={current?.has_leads
+            ? "No se puede cambiar: esta conexión ya tiene leads."
+            : "En Business Suite → Configuración → Páginas → «Identificador» (no el número del perfil de Facebook)."}>
+          <Input id="page_id" name="page_id" inputMode="numeric" required defaultValue={current?.page_id} readOnly={Boolean(current?.has_leads)} />
         </Field>
         <Field label="Nombre de la página" htmlFor="page_name" hint="Se rellena solo al probar la conexión.">
           <Input id="page_name" name="page_name" defaultValue={current?.page_name ?? ""} />

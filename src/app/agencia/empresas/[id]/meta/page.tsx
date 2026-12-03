@@ -33,6 +33,9 @@ export default async function MetaConnectionPage({ params }: PageProps<"/agencia
       .eq("company_id", id).eq("provider", "meta").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (!company) notFound();
+  const { count: connLeads } = conn
+    ? await supabase.from("leads").select("id", { count: "exact", head: true }).eq("connection_id", conn.id)
+    : { count: 0 };
   const [label, tone] = conn ? CONNECTION_LABEL[conn.status] : CONNECTION_LABEL.pendiente;
   const webhookUrl = `${publicEnv.NEXT_PUBLIC_SITE_URL}/api/meta/webhook`;
 
@@ -88,7 +91,7 @@ export default async function MetaConnectionPage({ params }: PageProps<"/agencia
             <CardTitle>{conn ? "Cambiar datos o token" : "Conectar página"}</CardTitle>
             <MetaConnectionForm
               companyId={id}
-              current={conn ? { page_id: conn.external_account_id, page_name: conn.external_account_name, has_token: Boolean(conn.credentials_hint) } : null}
+              current={conn ? { id: conn.id, page_id: conn.external_account_id, page_name: conn.external_account_name, has_token: Boolean(conn.credentials_hint), has_leads: (connLeads ?? 0) > 0 } : null}
             />
           </Card>
 
