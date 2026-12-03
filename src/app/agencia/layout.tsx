@@ -25,14 +25,20 @@ export default async function AgencyLayout({ children }: LayoutProps<"/agencia">
         </nav>
         <div className="border-t border-stone-200 px-5 py-4 text-sm">
           <p className="truncate font-medium">{viewer.fullName || viewer.email}</p>
-          <form action={signOut}><button type="submit" className="text-stone-600 hover:underline">Salir</button></form>
+          <div className="flex gap-3">
+            <Link href="/cuenta" className="text-stone-600 hover:underline">Mi cuenta</Link>
+            <form action={signOut}><button type="submit" className="text-stone-600 hover:underline">Salir</button></form>
+          </div>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-10 border-b border-stone-200 bg-white/95 backdrop-blur lg:hidden">
           <div className="flex items-center justify-between px-4 pt-3">
             <span className="font-bold">Construye Digital · Agencia</span>
-            <form action={signOut}><button type="submit" className="text-sm text-stone-600">Salir</button></form>
+            <div className="flex gap-3">
+              <Link href="/cuenta" className="text-sm text-stone-600">Mi cuenta</Link>
+              <form action={signOut}><button type="submit" className="text-sm text-stone-600">Salir</button></form>
+            </div>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 py-2">
             {NAV.map((n) => <NavLink key={n.href} href={n.href} exact={"exact" in n} variant="top">{n.label}</NavLink>)}

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { fail, ok, type ActionState } from "@/lib/actions/result";
+import { hasPassword } from "@/lib/auth/password";
 
 const emailSchema = z.email("Escribe un email válido").transform((e) => e.trim().toLowerCase());
 
@@ -45,9 +46,27 @@ export async function verifyCode(_prev: ActionState, formData: FormData): Promis
     return { ok: false, message: "Demasiados intentos. Espera un minuto.", data: { email: email.data } };
   }
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: email.data, token, type: "email" });
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.data, token, type: "email" });
   if (error) {
     return { ok: false, message: "El código no es correcto o ha caducado. Pide uno nuevo.", data: { email: email.data } };
+  }
+  // Quien aún no tiene contraseña pasa primero por «Mi cuenta» para crearla.
+  if (!hasPassword(data.user?.user_metadata)) redirect("/cuenta?crear=1");
+  redirect(safeNext(formData.get("next")) as "/");
+}
+
+export async function signInWithPassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const email = emailSchema.safeParse(formData.get("email"));
+  const password = String(formData.get("password") ?? "");
+  if (!email.success || !password) return fail("Escribe tu email y tu contraseña.");
+  if (!(await allowRequest("LOGIN_LIMITER", clientIp(await headers())))) {
+    return fail("Demasiados intentos. Espera un minuto y vuelve a intentarlo.");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: email.data, password });
+  if (error) {
+    if (error.status === 429) return fail("Demasiados intentos. Espera un minuto y vuelve a intentarlo.");
+    return fail("Email o contraseña incorrectos. Si aún no tienes contraseña o la has olvidado, entra con un código.");
   }
   redirect(safeNext(formData.get("next")) as "/");
 }

@@ -61,7 +61,7 @@ npm run db:reset
 
 ### Usuarios de ejemplo
 
-Se entra con el email: la app envía un **código de 6 dígitos**. En local los correos no salen a internet; se ven en Mailpit, en http://127.0.0.1:54324.
+Se entra con email y contraseña, o con un **código de 6 dígitos** por email (primera vez o contraseña olvidada); después se crea la contraseña en *Mi cuenta*. En local los correos no salen a internet; se ven en Mailpit, en http://127.0.0.1:54324.
 
 | Email | Rol |
 |---|---|
@@ -130,7 +130,7 @@ La versión de la Graph API de Meta va en `META_GRAPH_API_VERSION` (hoy `v26.0`)
    - los datos de la empresa y los emails de avisos;
    - las condiciones (% de comisión, ventana de atribución, plazo de «Ya era cliente»…);
    - el nombre y email del titular.
-2. El titular recibe un email de invitación. Desde ese momento entra con su email y un código, sin contraseña. Puede invitar a sus empleados, y tú también desde la ficha de la empresa.
+2. El titular recibe un email de invitación. Al pulsarlo crea su contraseña y desde entonces entra con email y contraseña. Si la olvida, entra con un código por email y la cambia en **Mi cuenta**. Puede invitar a sus empleados, y tú también desde la ficha de la empresa.
 3. **Conexión con Meta:** Empresas → (empresa) → Conexión con Meta.
    - Pega el ID de la página y el token del usuario del sistema y pulsa **Guardar**.
    - Pulsa **Probar conexión**: carga los formularios y muestra el último lead.

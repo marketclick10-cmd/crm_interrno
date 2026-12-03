@@ -13,13 +13,19 @@ async function otpFor(email: string): Promise<string> {
   throw new Error(`No ha llegado el código a ${email}`);
 }
 
-/** Login real: email → código de 6 dígitos (leído de Mailpit) → panel. */
+/** Login real con código: email → código de 6 dígitos (leído de Mailpit) → panel. */
 export async function login(page: Page, email: string) {
   await fetch(`${MAILPIT}/search?query=${encodeURIComponent(`to:${email}`)}`, { method: "DELETE" });
   await page.goto("/login");
+  await page.getByRole("button", { name: /Entra con un código/ }).click();
   await page.getByLabel("Tu email").fill(email);
   await page.getByRole("button", { name: "Recibir código" }).click();
   await page.locator("#token").fill(await otpFor(email));
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+  // Los usuarios de ejemplo no tienen contraseña: se salta la pantalla de crearla.
+  if (new URL(page.url()).pathname === "/cuenta") {
+    await page.getByRole("link", { name: "Ahora no, ir al panel" }).click();
+    await page.waitForURL((url) => url.pathname !== "/cuenta");
+  }
 }

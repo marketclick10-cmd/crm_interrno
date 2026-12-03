@@ -30,6 +30,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
               </form>
             ) : null}
             {viewer.isAgency ? <Link href="/agencia" className="text-sm font-medium text-brand-700">Agencia</Link> : null}
+            <Link href="/cuenta" className="text-sm text-stone-600 hover:underline">Mi cuenta</Link>
             <form action={signOut}><button type="submit" className="text-sm text-stone-600 hover:underline">Salir</button></form>
           </div>
         </div>
