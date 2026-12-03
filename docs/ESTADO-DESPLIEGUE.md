@@ -10,12 +10,17 @@
   (llega firmado al CRM). Usuario del sistema `crm_bernat` con la app asignada.
 - «Empresa de prueba (borrar)» con un lead de prueba en producción: se puede borrar.
 
+## Publicación automática (3/12/2026)
+- Workers Builds conectado a GitHub (`crm_interrno`, rama `main`): cada push a `main` compila
+  (`npx opennextjs-cloudflare build`) y publica (`npx wrangler deploy`). Vistas previas de ramas desactivadas.
+- Login con contraseña + código por email como alternativa (página «Mi cuenta», `/cuenta`).
+
 ## Pendiente
 1. Generar/guardar el token del usuario del sistema (caducidad «Nunca», 6 permisos de Lead Ads).
 2. Verificación del negocio del portfolio de Construye Digital (salía «Sin verificar»).
 3. Textos legales reales en /privacidad y /aviso-legal.
 4. Revisión de la app (leads_retrieval, acceso avanzado) y pasar a «En producción».
-5. Publicar el cambio a Graph API v27.0 (ya en el repo; el despliegue dio 429 de Cloudflare).
+5. ~~Publicar el cambio a Graph API v27.0~~ (se publica con Workers Builds).
 6. Antes de la Fase 3: el Worker está a 2,8/3 MB (plan Free). Conectar Workers Builds a GitHub o plan de pago.
 7. Primer cliente: alta + invitación, asignar su página a `crm_bernat`, pegar ID de página + token en
    «Conexión con Meta», Probar conexión, Suscribir página, prueba con la herramienta de leads de prueba de Meta.
