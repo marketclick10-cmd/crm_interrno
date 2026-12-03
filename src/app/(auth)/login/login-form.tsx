@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { Field, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { FormMessage } from "@/components/ui/form-message";
 import { requestCode, signInWithPassword, verifyCode } from "./actions";
 
@@ -36,7 +37,7 @@ function PasswordForm({ next }: { next: string }) {
         <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required autoFocus placeholder="nombre@empresa.es" />
       </Field>
       <Field label="Contraseña" htmlFor="password">
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </Field>
       <SubmitButton className="w-full" size="lg" pendingText="Entrando…">Entrar</SubmitButton>
     </form>

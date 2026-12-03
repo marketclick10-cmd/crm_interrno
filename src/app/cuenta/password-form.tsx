@@ -1,7 +1,8 @@
 "use client";
 import { useActionState } from "react";
 import Link from "next/link";
-import { Field, Input } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { setPassword } from "@/lib/actions/account";
@@ -30,10 +31,10 @@ export function PasswordForm({ passwordSet }: { passwordSet: boolean }) {
         hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
         errors={state?.fieldErrors?.password}
       >
-        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required autoFocus />
+        <PasswordInput id="password" name="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required autoFocus />
       </Field>
       <Field label="Repite la contraseña" htmlFor="confirm" errors={state?.fieldErrors?.confirm}>
-        <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required />
+        <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required />
       </Field>
       <SubmitButton className="w-full" size="lg">Guardar contraseña</SubmitButton>
     </form>
