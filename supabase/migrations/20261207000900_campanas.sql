@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migración 0800: «Campaña» en cada lead
+-- Migración 0900: «Campaña» en cada lead
 --
 -- Cada lead guarda en `campaign` el nombre de la campaña de la que viene, para
 -- verlo, filtrarlo y agruparlo en el panel. Se decide así, por orden:

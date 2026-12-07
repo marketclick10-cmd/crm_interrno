@@ -100,7 +100,7 @@ Mientras tanto: WARP (1.1.1.1) en modo normal, o esperar a que acabe el partido.
 
 ## Campañas (7/12/2026)
 
-- Cada lead tiene «Campaña» (columna `leads.campaign`, migración 0800). Orden: puesta a mano por la agencia →
+- Cada lead tiene «Campaña» (columna `leads.campaign`, migración 0900). Orden: puesta a mano por la agencia →
   campaña que manda Meta (`campaign_name`) → campaña asignada al formulario en «Conexión con Meta» → nombre del formulario → «Sin campaña».
 - Meta **no** está mandando `ad_id`/`campaign_*` en los leads: el usuario del sistema no tiene acceso de anuncios (`ads_read`
   + cuenta publicitaria asignada). Por eso la campaña se deduce del **formulario**: una campaña = un formulario.
