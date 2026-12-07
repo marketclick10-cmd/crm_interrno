@@ -54,6 +54,7 @@ export const SOURCE_LABEL: Record<LeadSource, string> = {
   meta_sync: "Meta (sincronización)",
   csv_import: "Importación CSV",
   manual: "Alta manual",
+  calendario: "Reserva de llamada (Cal.com)",
 };
 
 /** Estados «abiertos»: el reformista debe actualizarlos en plazo. */

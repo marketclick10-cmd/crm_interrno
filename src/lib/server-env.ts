@@ -18,6 +18,8 @@ const schema = z.object({
   META_GRAPH_BASE_URL: z.url().optional(),
   TOKEN_ENCRYPTION_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
+  /** Clave secreta del webhook de Cal.com (la misma que se pone en Cal.com). */
+  CAL_WEBHOOK_SECRET: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

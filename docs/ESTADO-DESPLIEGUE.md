@@ -108,3 +108,11 @@ Mientras tanto: WARP (1.1.1.1) en modo normal, o esperar a que acabe el partido.
 - Panel: filtro «Campaña» en /agencia/leads, tabla «Leads por campaña» en /agencia, cambio manual en la ficha del lead,
   campaña por formulario en /agencia/empresas/[id]/meta, campo «Campaña» en el alta manual.
 - Acceso: si falla la red al renovar la sesión, se reintenta una vez y, si sigue fallando, se pide recargar (503) en vez de mandar al login.
+
+## Reservas de llamada de Cal.com (8/12/2026)
+
+- Campaña «CD | LEADS | PRESUPUESTOS | CALENDARIO»: la landing de presupuestos.construyedigital.es (OVH) reserva llamadas en Cal.com (evento `click-market-409gbc/presupuestos`).
+- Cal.com avisa al CRM en `POST /api/cal/webhook` (firma `X-Cal-Signature-256` con el secreto `CAL_WEBHOOK_SECRET`). El webhook de OVH (`/api/cal-webhook.php`, WhatsApp + CAPI) sigue igual: son dos webhooks independientes.
+- Reserva creada → lead (origen «Reserva de llamada (Cal.com)», campaña según `lead_connection_forms.campaign_label`). Reprogramada o cancelada → nota en el historial del lead. Reintentos de Cal.com → no duplica.
+- Configuración: `lead_connections` (provider `calcom`, empresa «Construye Digital (captación propia)») + `lead_connection_forms` (external_form_id = slug del evento `presupuestos`).
+- Migración 1000 (`20261208001000_reservas_calcom.sql`).

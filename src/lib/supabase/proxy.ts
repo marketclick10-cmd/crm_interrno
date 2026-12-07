@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { publicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/aviso-legal", "/privacidad", "/api/meta", "/api/cron"];
+const PUBLIC_PATHS = ["/login", "/auth", "/aviso-legal", "/privacidad", "/api/meta", "/api/cal", "/api/cron"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda al login a quien no la tenga.
