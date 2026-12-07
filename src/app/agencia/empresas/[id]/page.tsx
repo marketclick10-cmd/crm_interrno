@@ -20,7 +20,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
   const [{ data: company }, { data: members }, { data: connections }, { count: commissions }, { count: settlements }] = await Promise.all([
     supabase.from("companies").select("*, company_settings(*)").eq("id", id).maybeSingle(),
     supabase.from("company_members").select("user_id, role, created_at, profiles!company_members_user_id_fkey(full_name, email)").eq("company_id", id).order("created_at"),
-    supabase.from("lead_connections").select("id, external_account_name, status, last_lead_at").eq("company_id", id),
+    supabase.from("lead_connections").select("id, provider, external_account_name, status, last_lead_at").eq("company_id", id),
     supabase.from("commissions").select("id", { count: "exact", head: true }).eq("company_id", id),
     supabase.from("settlements").select("id", { count: "exact", head: true }).eq("company_id", id),
   ]);
@@ -68,14 +68,14 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
             <InviteMemberForm companyId={id} allowOwner />
           </Card>
           <Card>
-            <CardTitle action={<ButtonLink href={`/agencia/empresas/${id}/meta` as Route} variant="secondary" size="sm">{(connections ?? []).length ? "Gestionar" : "Conectar"}</ButtonLink>}>
-              Conexión con Meta
+            <CardTitle action={<ButtonLink href={`/agencia/empresas/${id}/meta` as Route} variant="secondary" size="sm">{(connections ?? []).some((c) => c.provider === "meta") ? "Gestionar Meta" : "Conectar Meta"}</ButtonLink>}>
+              Conexiones
             </CardTitle>
             {(connections ?? []).length > 0 ? (
               <ul className="space-y-1 text-sm">
                 {connections!.map((c) => (
                   <li key={c.id}>
-                    {c.external_account_name ?? "Página"} · <span className={c.status === "activa" ? "text-emerald-700" : "text-rose-700"}>{c.status.replace("_", " ")}</span>
+                    {c.provider === "calcom" ? "Cal.com (reservas)" : "Meta"}: {c.external_account_name ?? "Página"} · <span className={c.status === "activa" ? "text-emerald-700" : "text-rose-700"}>{c.status.replace("_", " ")}</span>
                     {c.last_lead_at ? <span className="text-stone-500"> · último lead {formatDateTime(c.last_lead_at)}</span> : null}
                   </li>
                 ))}
