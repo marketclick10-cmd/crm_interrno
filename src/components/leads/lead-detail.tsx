@@ -14,12 +14,15 @@ import { StatusChanger } from "./status-changer";
 import { NoteForm } from "./note-form";
 import { QuotesSection, type QuoteView } from "./quotes-section";
 import { History } from "./history";
+import { LeadCampaignEditor } from "@/components/agency/campaign-forms";
+import { campaignLabel } from "@/lib/domain/campaign";
 
 /** Ficha del lead: la comparten el panel del reformista y el de la agencia. */
 export function LeadDetailView({
-  detail, isAgency, basePath, companyName,
+  detail, isAgency, basePath, companyName, campaignSuggestions = [],
 }: {
   detail: LeadDetail;
+  campaignSuggestions?: string[];
   isAgency: boolean;
   basePath: "/panel/leads" | "/agencia/leads";
   companyName: string;
@@ -148,7 +151,15 @@ export function LeadDetailView({
           <CardTitle>Origen</CardTitle>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-stone-500">Fuente</dt><dd>{SOURCE_LABEL[lead.source]}</dd>
-            {lead.campaign_name ? (<><dt className="text-stone-500">Campaña</dt><dd>{lead.campaign_name}</dd></>) : null}
+            <dt className="text-stone-500">Campaña</dt>
+            <dd>
+              {isAgency ? (
+                <LeadCampaignEditor leadId={lead.id} campaign={lead.campaign} manual={lead.campaign_manual} suggestions={campaignSuggestions} />
+              ) : (
+                <span className={lead.campaign ? "" : "italic text-stone-500"}>{campaignLabel(lead.campaign)}</span>
+              )}
+            </dd>
+            {lead.campaign_name && lead.campaign_name !== lead.campaign ? (<><dt className="text-stone-500">Campaña en Meta</dt><dd>{lead.campaign_name}</dd></>) : null}
             {lead.ad_name ? (<><dt className="text-stone-500">Anuncio</dt><dd>{lead.ad_name}</dd></>) : null}
             {lead.form_name ? (<><dt className="text-stone-500">Formulario</dt><dd>{lead.form_name}</dd></>) : null}
             {lead.platform ? (<><dt className="text-stone-500">Plataforma</dt><dd>{lead.platform === "ig" ? "Instagram" : "Facebook"}</dd></>) : null}

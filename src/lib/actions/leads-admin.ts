@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAgency } from "@/lib/auth/session";
 import { normalizePhone } from "@/lib/domain/phone";
 import { normalizeEmail } from "@/lib/domain/names";
+import { normalizeCampaign } from "@/lib/domain/campaign";
 import type { Json } from "@/lib/database.types";
 import { dbErrorMessage, fail, fromZodError, ok, type ActionState } from "./result";
 
@@ -23,6 +24,7 @@ export async function createManualLead(_prev: ActionState, formData: FormData): 
       municipality: text(120),
       postal_code: text(10),
       need: text(2000),
+      campaign_name: text(120),
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -37,6 +39,7 @@ export async function createManualLead(_prev: ActionState, formData: FormData): 
     p_lead: {
       company_id: d.company_id,
       source: "manual",
+      campaign_name: d.campaign_name,
       full_name: d.full_name,
       phone_e164: phone,
       phone_raw: d.phone,
@@ -155,4 +158,18 @@ export async function updateLeadContact(_prev: ActionState, formData: FormData):
   if (error) return fail(dbErrorMessage(error));
   revalidatePath(`/agencia/leads/${d.id}`);
   return ok("Datos corregidos.");
+}
+
+/** La agencia cambia la campaña de un lead. Vacío = volver a la campaña automática. */
+export async function setLeadCampaign(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAgency();
+  const id = z.uuid().safeParse(formData.get("lead_id"));
+  if (!id.success) return fail("Lead no válido.");
+  const campaign = normalizeCampaign(formData.get("campaign"));
+  if (campaign && typeof campaign === "object") return fail(campaign.error, { campaign: [campaign.error] });
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("lead_set_campaign", { p_lead_id: id.data, p_campaign: campaign ?? "" });
+  if (error) return fail(dbErrorMessage(error));
+  revalidatePath("/agencia", "layout");
+  return ok(campaign ? `Campaña guardada: ${data}` : `Campaña automática: ${data ?? "Sin campaña"}`);
 }

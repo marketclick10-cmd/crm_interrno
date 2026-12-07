@@ -27,3 +27,39 @@ test("la agencia importa el CSV de Meta sin duplicar", async ({ page }) => {
   await page.getByRole("button", { name: "Importar 2 leads" }).click();
   await expect(page.getByText(/0 nuevos, 0 duplicados, 2 ya existían/)).toBeVisible();
 });
+
+test("la agencia ve, filtra, agrupa y cambia la campaña de los leads", async ({ page }) => {
+  await login(page, "agencia@demo.test");
+  // Resumen: tabla «Leads por campaña»
+  await expect(page.getByRole("heading", { name: "Leads por campaña" })).toBeVisible();
+
+  // Alta manual con campaña nueva
+  const campaign = `Campaña E2E ${Date.now()}`;
+  await page.goto("/agencia/leads/nuevo");
+  await page.getByLabel("Empresa *").selectOption({ label: "Albañilería Sierra (demo)" });
+  await page.getByLabel("Nombre y apellidos *").fill("Cliente Campaña");
+  await page.getByLabel("Teléfono *").fill(`6${String(Date.now()).slice(-8)}`);
+  await page.getByLabel("Campaña").fill(campaign);
+  await page.getByRole("button", { name: /Guardar|Crear|Dar de alta/ }).click();
+  await expect(page.getByText(campaign).first()).toBeVisible();
+
+  // Filtro por campaña en la lista
+  await page.goto("/agencia/leads");
+  await page.getByLabel("Campaña", { exact: true }).selectOption({ label: campaign });
+  await expect(page).toHaveURL(/campana=/);
+  await expect(page.getByText("Cliente Campaña")).toBeVisible();
+  await expect(page.locator("ul > li")).toHaveCount(1);
+
+  // Cambiar la campaña desde la ficha
+  await page.getByText("Cliente Campaña").click();
+  await page.getByRole("button", { name: "Cambiar" }).click();
+  await page.getByLabel("Campaña", { exact: true }).fill(`${campaign} (2)`);
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page.getByText(`${campaign} (2)`).first()).toBeVisible();
+  await expect(page.getByText("(puesta a mano)")).toBeVisible();
+
+  // En el resumen aparece la campaña y enlaza a sus leads
+  await page.goto("/agencia");
+  await page.getByRole("link", { name: `${campaign} (2)` }).click();
+  await expect(page.getByText("Cliente Campaña")).toBeVisible();
+});

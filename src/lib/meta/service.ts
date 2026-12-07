@@ -100,16 +100,21 @@ export async function processLeadgen(
  */
 export async function syncConnection(deps: MetaDeps, connectionId: string, opts: { lookbackHours?: number } = {}) {
   const conn = await loadConnection(deps, { id: connectionId });
-  if (!conn || conn.status === "desconectada") return { forms: 0, fetched: 0, created: 0 };
-  const { data: forms } = await deps.admin
-    .from("lead_connection_forms").select("*").eq("connection_id", conn.id).eq("is_active", true);
+  if (!conn || conn.status === "desconectada") return { forms: 0, fetched: 0, created: 0, newForms: 0 };
   let fetched = 0;
   let created = 0;
+  let newForms = 0;
+  let forms: Database["public"]["Tables"]["lead_connection_forms"]["Row"][] | null = null;
   try {
     const token = await pageTokenFor(deps, conn);
+    // Formularios nuevos de la página (p. ej. de una campaña recién lanzada): se añaden solos.
+    newForms = await discoverNewForms(deps, conn, token);
+    ({ data: forms } = await deps.admin
+      .from("lead_connection_forms").select("*").eq("connection_id", conn.id).eq("is_active", true));
     for (const form of forms ?? []) {
       // Se solapa 2 horas con la sincronización anterior; la idempotencia evita duplicados.
-      const fallback = Date.now() - (opts.lookbackHours ?? 72) * 3_600_000;
+      // Un formulario que nunca se ha sincronizado se lee desde 30 días atrás.
+      const fallback = Date.now() - Math.max(opts.lookbackHours ?? 72, form.last_sync_at ? 0 : NEW_FORM_LOOKBACK_HOURS) * 3_600_000;
       const since = Math.floor((form.last_sync_at ? new Date(form.last_sync_at).getTime() - 2 * 3_600_000 : fallback) / 1000);
       const startedAt = new Date().toISOString();
       const leads = await fetchFormLeadsSince(deps.graph, form.external_form_id, token, since);
@@ -130,7 +135,41 @@ export async function syncConnection(deps: MetaDeps, connectionId: string, opts:
     await recordConnectionResult(deps, conn.id, err);
     throw err;
   }
-  return { forms: forms?.length ?? 0, fetched, created };
+  return { forms: forms?.length ?? 0, fetched, created, newForms };
+}
+
+/** Horas hacia atrás al leer por primera vez un formulario. */
+export const NEW_FORM_LOOKBACK_HOURS = 30 * 24;
+
+/**
+ * Pide a Meta los formularios de la página y da de alta los activos que no
+ * conocíamos. Si Meta falla aquí no se corta la sincronización: se sigue con
+ * los formularios ya conocidos. Devuelve cuántos se han añadido.
+ */
+async function discoverNewForms(deps: MetaDeps, conn: Connection, token: string): Promise<number> {
+  let pageForms: Array<{ id: string; name: string; status?: string }>;
+  try {
+    const res = await deps.graph.get<{ data: Array<{ id: string; name: string; status?: string }> }>(
+      `${conn.external_account_id}/leadgen_forms`, token, { fields: "id,name,status", limit: 100 },
+    );
+    pageForms = res.data ?? [];
+  } catch (err) {
+    console.warn("[meta] no se pudieron listar los formularios", conn.id, err instanceof Error ? err.message : err);
+    return 0;
+  }
+  const { data: known } = await deps.admin
+    .from("lead_connection_forms").select("external_form_id").eq("connection_id", conn.id);
+  const knownIds = new Set((known ?? []).map((f) => f.external_form_id));
+  const missing = pageForms.filter((f) => !knownIds.has(f.id) && (f.status ?? "ACTIVE") === "ACTIVE");
+  if (missing.length === 0) return 0;
+  const { error } = await deps.admin.from("lead_connection_forms").upsert(
+    missing.map((f) => ({
+      connection_id: conn.id, company_id: conn.company_id, external_form_id: f.id, name: f.name, auto_detected: true,
+    })),
+    { onConflict: "connection_id,external_form_id", ignoreDuplicates: true },
+  );
+  if (error) throw new Error(`lead_connection_forms: ${error.message}`);
+  return missing.length;
 }
 
 export interface ConnectionCheck {

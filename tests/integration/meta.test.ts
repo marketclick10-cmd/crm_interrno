@@ -121,3 +121,61 @@ describe("pantalla de conexión", () => {
     expect(data?.credentials_ciphertext).not.toContain("SYSTEM_USER_TOKEN");
   });
 });
+
+describe("campañas", () => {
+  it("el lead guarda la campaña que manda Meta", async () => {
+    const id = `93${unique}5`;
+    fake.addLead(id, "+34622000005");
+    await processLeadgen(deps, { leadgenId: id, pageId });
+    const { data } = await admin.from("leads").select("campaign, campaign_manual").eq("external_id", id).single();
+    expect(data).toEqual({ campaign: "Baños diciembre", campaign_manual: false });
+  });
+
+  it("una campaña nueva con su propio formulario: la sincronización lo añade sola y marca sus leads", async () => {
+    const newForm = `94${unique}`;
+    fake.addForm(newForm, "Cocinas enero");
+    fake.addForm(`95${unique}`, "Formulario archivado", "ARCHIVED");
+    const id = `93${unique}6`;
+    // Lanzada hace 5 días: más allá de las 72 h normales, dentro de los 30 días de un formulario nuevo.
+    fake.addLead(id, "+34622000006", new Date(Date.now() - 5 * 86_400_000), { form: newForm, noCampaign: true });
+
+    const r = await syncConnection(deps, connectionId);
+    expect(r.newForms).toBe(1); // el archivado no se añade
+    const { data: form } = await admin.from("lead_connection_forms")
+      .select("id, name, auto_detected, is_active").eq("external_form_id", newForm).single();
+    expect(form).toMatchObject({ name: "Cocinas enero", auto_detected: true, is_active: true });
+    const { data: lead } = await admin.from("leads").select("campaign, form_name, company_id").eq("external_id", id).single();
+    expect(lead).toEqual({ campaign: "Cocinas enero", form_name: "Cocinas enero", company_id: companyId });
+
+    // La agencia pone nombre a la campaña del formulario → se aplica a sus leads
+    await admin.from("lead_connection_forms").update({ campaign_label: "Campaña 2 · Cocinas" }).eq("id", form!.id);
+    const { data: renamed } = await admin.from("leads").select("campaign").eq("external_id", id).single();
+    expect(renamed?.campaign).toBe("Campaña 2 · Cocinas");
+
+    // Los leads nuevos de ese formulario entran ya con ese nombre
+    const id2 = `93${unique}7`;
+    fake.addLead(id2, "+34622000007", new Date(), { form: newForm, noCampaign: true });
+    await syncConnection(deps, connectionId);
+    const { data: lead2 } = await admin.from("leads").select("campaign").eq("external_id", id2).single();
+    expect(lead2?.campaign).toBe("Campaña 2 · Cocinas");
+
+    // La campaña que manda Meta no se pisa con la del formulario
+    const { data: metaLead } = await admin.from("leads").select("campaign").eq("external_id", `93${unique}5`).single();
+    expect(metaLead?.campaign).toBe("Baños diciembre");
+  });
+
+  it("si Meta falla al listar formularios, la sincronización sigue con los conocidos", async () => {
+    const original = deps.graph.get;
+    deps.graph.get = (async (path: string, ...rest: unknown[]) => {
+      if (path.endsWith("/leadgen_forms")) throw new Error("fallo simulado");
+      return (original as (...a: unknown[]) => unknown)(path, ...rest);
+    }) as typeof original;
+    try {
+      const r = await syncConnection(deps, connectionId);
+      expect(r.newForms).toBe(0);
+      expect(r.forms).toBeGreaterThan(0);
+    } finally {
+      deps.graph.get = original;
+    }
+  });
+});

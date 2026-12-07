@@ -97,3 +97,14 @@ Durante los partidos, Vodafone, Orange, MásMóvil y DIGI bloquean las IP de Clo
 El CRM sigue funcionando; el problema es la red del usuario. Comprobación: https://hayahora.futbol
 Solución propuesta (pendiente, el usuario la ha aplazado): mover la web a Netlify sin tocar Supabase.
 Mientras tanto: WARP (1.1.1.1) en modo normal, o esperar a que acabe el partido.
+
+## Campañas (7/12/2026)
+
+- Cada lead tiene «Campaña» (columna `leads.campaign`, migración 0800). Orden: puesta a mano por la agencia →
+  campaña que manda Meta (`campaign_name`) → campaña asignada al formulario en «Conexión con Meta» → nombre del formulario → «Sin campaña».
+- Meta **no** está mandando `ad_id`/`campaign_*` en los leads: el usuario del sistema no tiene acceso de anuncios (`ads_read`
+  + cuenta publicitaria asignada). Por eso la campaña se deduce del **formulario**: una campaña = un formulario.
+- La sincronización horaria añade sola los formularios nuevos de la página y los lee desde 30 días atrás.
+- Panel: filtro «Campaña» en /agencia/leads, tabla «Leads por campaña» en /agencia, cambio manual en la ficha del lead,
+  campaña por formulario en /agencia/empresas/[id]/meta, campo «Campaña» en el alta manual.
+- Acceso: si falla la red al renovar la sesión, se reintenta una vez y, si sigue fallando, se pide recargar (503) en vez de mandar al login.

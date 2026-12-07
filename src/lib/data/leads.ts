@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/domain/lead-status";
+import { NO_CAMPAIGN } from "@/lib/domain/campaign";
 
 export const PAGE_SIZE = 30;
 
@@ -8,6 +9,8 @@ export interface LeadFilters {
   companyId?: string;
   status?: LeadStatus | "abiertos" | "duplicados";
   q?: string;
+  /** Nombre de la campaña, o NO_CAMPAIGN para los leads sin campaña. */
+  campaign?: string;
   page?: number;
 }
 
@@ -23,12 +26,13 @@ export function parseLeadFilters(params: Record<string, string | string[] | unde
         ? (status as LeadFilters["status"])
         : undefined,
     q: one("q")?.trim().slice(0, 80) || undefined,
+    campaign: one("campana")?.slice(0, 120) || undefined,
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
 
 const LIST_COLUMNS =
-  "id, company_id, full_name, phone_e164, email, municipality, status, received_at, external_created_at, last_status_change_at, is_duplicate, source, form_answers, anonymized_at, companies(trade_name)";
+  "id, company_id, full_name, phone_e164, email, municipality, status, received_at, external_created_at, last_status_change_at, is_duplicate, source, form_answers, anonymized_at, campaign, companies(trade_name)";
 
 /** Lista de leads (RLS limita lo visible a la empresa del usuario o a la agencia). */
 export async function listLeads(filters: LeadFilters) {
@@ -48,6 +52,8 @@ export async function listLeads(filters: LeadFilters) {
   } else if (filters.status) {
     query = query.eq("status", filters.status).eq("is_duplicate", false);
   }
+  if (filters.campaign === NO_CAMPAIGN) query = query.is("campaign", null);
+  else if (filters.campaign) query = query.eq("campaign", filters.campaign);
   if (filters.q) {
     // Búsqueda por nombre, teléfono, email o municipio. Se escapan los comodines.
     const term = filters.q.replace(/[%_,()\\]/g, " ").trim();
@@ -60,6 +66,43 @@ export async function listLeads(filters: LeadFilters) {
   const { data, count, error } = await query;
   if (error) throw error;
   return { leads: data ?? [], total: count ?? 0, page, pageSize: PAGE_SIZE };
+}
+
+export interface CampaignRow {
+  campaign: string | null;
+  companyId: string;
+  total: number;
+  open: number;
+  accepted: number;
+  lastLeadAt: string | null;
+}
+
+/**
+ * Leads agrupados por campaña y empresa (RLS: la agencia ve todo, un reformista lo suyo).
+ * `since` limita a los leads recibidos desde esa fecha.
+ */
+export async function campaignSummary(opts: { companyId?: string; since?: Date } = {}): Promise<CampaignRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("campaign_summary", {
+    p_company_id: opts.companyId,
+    p_since: opts.since?.toISOString(),
+  });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    campaign: r.campaign ?? null,
+    companyId: r.company_id,
+    total: Number(r.total),
+    open: Number(r.abiertos),
+    accepted: Number(r.aceptados),
+    lastLeadAt: r.ultimo ?? null,
+  }));
+}
+
+/** Nombres de campaña distintos, para el desplegable del filtro. */
+export async function listCampaignNames(companyId?: string) {
+  const rows = await campaignSummary({ companyId });
+  const names = [...new Set(rows.map((r) => r.campaign).filter((c): c is string => Boolean(c)))];
+  return { names: names.sort((a, b) => a.localeCompare(b, "es")), hasUncategorized: rows.some((r) => !r.campaign) };
 }
 
 export type LeadListItem = Awaited<ReturnType<typeof listLeads>>["leads"][number];

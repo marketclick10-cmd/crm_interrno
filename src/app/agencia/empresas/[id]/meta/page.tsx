@@ -7,6 +7,7 @@ import { Card, CardTitle, PageHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { MetaConnectionActions, MetaConnectionForm } from "@/components/agency/meta-connection";
+import { FormCampaignEditor } from "@/components/agency/campaign-forms";
 import { disconnectMeta, setFormActive } from "@/lib/actions/meta";
 import { formatDateTime } from "@/lib/domain/dates";
 
@@ -29,7 +30,7 @@ export default async function MetaConnectionPage({ params }: PageProps<"/agencia
     supabase.from("companies").select("id, trade_name").eq("id", id).maybeSingle(),
     supabase
       .from("lead_connections")
-      .select("id, external_account_id, external_account_name, status, credentials_hint, last_checked_at, last_sync_at, last_lead_at, last_error, lead_connection_forms(id, external_form_id, name, is_active, auto_detected, last_sync_at)")
+      .select("id, external_account_id, external_account_name, status, credentials_hint, last_checked_at, last_sync_at, last_lead_at, last_error, lead_connection_forms(id, external_form_id, name, campaign_label, is_active, auto_detected, last_sync_at)")
       .eq("company_id", id).eq("provider", "meta").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (!company) notFound();
@@ -67,10 +68,11 @@ export default async function MetaConnectionPage({ params }: PageProps<"/agencia
               ) : (
                 <ul className="divide-y divide-stone-100">
                   {conn.lead_connection_forms.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <li key={f.id} className="flex items-start justify-between gap-3 py-3 text-sm">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{f.name ?? "Sin nombre"} {f.auto_detected ? <Badge className="tone-amber ml-1">Detectado solo</Badge> : null}</p>
                         <p className="font-mono text-xs text-stone-500">{f.external_form_id}{f.last_sync_at ? ` · sincronizado ${formatDateTime(f.last_sync_at)}` : ""}</p>
+                        <FormCampaignEditor formId={f.id} label={f.campaign_label} formName={f.name} />
                       </div>
                       <form action={setFormActive}>
                         <input type="hidden" name="form_id" value={f.id} />
@@ -83,7 +85,8 @@ export default async function MetaConnectionPage({ params }: PageProps<"/agencia
                   ))}
                 </ul>
               )}
-              <p className="mt-2 text-xs text-stone-500">Los leads de un formulario inactivo siguen entrando por el webhook, pero no se sincronizan cada hora.</p>
+              <p className="mt-2 text-xs text-stone-500">«Campaña» es el nombre con el que verás los leads de cada formulario en el panel. Si lo dejas vacío se usa el nombre del formulario. Los formularios nuevos de la página se añaden solos en la sincronización de cada hora.</p>
+              <p className="mt-1 text-xs text-stone-500">Los leads de un formulario inactivo siguen entrando por el webhook, pero no se sincronizan cada hora.</p>
             </Card>
           ) : null}
 

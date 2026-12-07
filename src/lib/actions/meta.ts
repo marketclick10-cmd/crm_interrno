@@ -9,6 +9,7 @@ import { metaDeps } from "@/lib/meta/runtime";
 import { subscribePage, syncConnection, testConnection, type ConnectionCheck } from "@/lib/meta/service";
 import { MetaApiError } from "@/lib/meta/graph";
 import type { Database } from "@/lib/database.types";
+import { normalizeCampaign } from "@/lib/domain/campaign";
 import { dbErrorMessage, fail, fromZodError, ok, type ActionState } from "./result";
 
 const metaId = z.string().trim().regex(/^\d{5,25}$/, "Debe ser un ID numérico de Meta");
@@ -163,6 +164,20 @@ export async function setFormActive(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("lead_connection_forms").update({ is_active: active }).eq("id", id);
   revalidatePath("/agencia", "layout");
+}
+
+/** Campaña asignada a un formulario de Meta: se aplica a sus leads (salvo los que tengan campaña de Meta o puesta a mano). */
+export async function setFormCampaign(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAgency();
+  const id = z.uuid().safeParse(formData.get("form_id"));
+  if (!id.success) return fail("Formulario no válido.");
+  const campaign = normalizeCampaign(formData.get("campaign"));
+  if (campaign && typeof campaign === "object") return fail(campaign.error);
+  const supabase = await createClient();
+  const { error } = await supabase.from("lead_connection_forms").update({ campaign_label: campaign }).eq("id", id.data);
+  if (error) return fail(dbErrorMessage(error));
+  revalidatePath("/agencia", "layout");
+  return ok(campaign ? "Campaña guardada y aplicada a los leads de este formulario." : "Se usará el nombre del formulario como campaña.");
 }
 
 export async function disconnectMeta(formData: FormData) {

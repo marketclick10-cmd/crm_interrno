@@ -4,6 +4,7 @@ import { StatusBadge, Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/card";
 import { formatPhone } from "@/lib/domain/phone";
 import { timeAgo } from "@/lib/domain/dates";
+import { campaignLabel } from "@/lib/domain/campaign";
 import { formAnswers, type LeadListItem } from "@/lib/data/leads";
 
 /** Lista de leads en tarjetas (móvil) que se convierten en filas en pantallas grandes. */
@@ -11,10 +12,12 @@ export function LeadList({
   leads,
   hrefBase,
   showCompany = false,
+  showCampaign = false,
 }: {
   leads: LeadListItem[];
   hrefBase: "/panel/leads" | "/agencia/leads";
   showCompany?: boolean;
+  showCampaign?: boolean;
 }) {
   if (leads.length === 0) {
     return <EmptyState title="No hay leads con estos filtros" />;
@@ -38,7 +41,16 @@ export function LeadList({
                   {[formatPhone(lead.phone_e164), lead.municipality].filter(Boolean).join(" · ")}
                 </p>
                 {firstAnswer ? <p className="mt-0.5 truncate text-sm text-stone-500">{firstAnswer}</p> : null}
-                {showCompany ? <p className="mt-0.5 text-xs font-medium text-brand-700">{lead.companies?.trade_name}</p> : null}
+                {showCompany || showCampaign ? (
+                  <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
+                    {showCompany ? <span className="font-medium text-brand-700">{lead.companies?.trade_name}</span> : null}
+                    {showCampaign ? (
+                      <span className={lead.campaign ? "text-stone-600" : "italic text-stone-400"}>
+                        Campaña: {campaignLabel(lead.campaign)}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <StatusBadge status={lead.status} />

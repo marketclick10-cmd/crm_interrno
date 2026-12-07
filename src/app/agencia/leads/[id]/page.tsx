@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAgency } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { getLeadDetail } from "@/lib/data/leads";
+import { getLeadDetail, listCampaignNames } from "@/lib/data/leads";
 import { LeadDetailView } from "@/components/leads/lead-detail";
 import { LeadContactForm } from "@/components/agency/lead-forms";
 import { ButtonLink } from "@/components/ui/button";
@@ -17,6 +17,8 @@ export default async function AgencyLeadPage({ params }: PageProps<"/agencia/lea
   const detail = await getLeadDetail(id);
   if (!detail) notFound();
 
+  const campaigns = await listCampaignNames(detail.lead.company_id);
+
   // Registro de acceso de la agencia a datos de un cliente (auditoría RGPD).
   const supabase = await createClient();
   await supabase.rpc("audit_access", {
@@ -26,7 +28,7 @@ export default async function AgencyLeadPage({ params }: PageProps<"/agencia/lea
   return (
     <>
       <ButtonLink href="/agencia/leads" variant="ghost" size="sm" className="-ml-3 mb-2">← Leads</ButtonLink>
-      <LeadDetailView detail={detail} isAgency basePath="/agencia/leads" companyName={detail.lead.companies?.trade_name ?? ""} />
+      <LeadDetailView detail={detail} isAgency basePath="/agencia/leads" companyName={detail.lead.companies?.trade_name ?? ""} campaignSuggestions={campaigns.names} />
       {!detail.lead.anonymized_at ? (
         <Card className="mt-4">
           <CardTitle>Corregir datos de contacto (agencia)</CardTitle>

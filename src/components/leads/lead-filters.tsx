@@ -5,6 +5,7 @@ import type { Route } from "next";
 import { cn } from "@/components/ui/cn";
 import { Input, Select } from "@/components/ui/field";
 import { STATUS_LABEL, LEAD_STATUSES } from "@/lib/domain/lead-status";
+import { NO_CAMPAIGN } from "@/lib/domain/campaign";
 
 const CHIPS: Array<{ value: string; label: string }> = [
   { value: "", label: "Todos" },
@@ -14,7 +15,10 @@ const CHIPS: Array<{ value: string; label: string }> = [
 ];
 
 /** Filtros por estado (chips desplazables en móvil), búsqueda y empresa (agencia). */
-export function LeadFilters({ companies }: { companies?: Array<{ id: string; trade_name: string }> }) {
+export function LeadFilters({ companies, campaigns }: {
+  companies?: Array<{ id: string; trade_name: string }>;
+  campaigns?: { names: string[]; hasUncategorized: boolean };
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -53,6 +57,20 @@ export function LeadFilters({ companies }: { companies?: Array<{ id: string; tra
             {companies.map((c) => (
               <option key={c.id} value={c.id}>{c.trade_name}</option>
             ))}
+          </Select>
+        ) : null}
+        {campaigns && (campaigns.names.length > 0 || campaigns.hasUncategorized) ? (
+          <Select
+            aria-label="Campaña"
+            defaultValue={params.get("campana") ?? ""}
+            onChange={(e) => navigate({ campana: e.target.value })}
+            className="sm:max-w-64"
+          >
+            <option value="">Todas las campañas</option>
+            {campaigns.names.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+            {campaigns.hasUncategorized ? <option value={NO_CAMPAIGN}>Sin campaña</option> : null}
           </Select>
         ) : null}
       </div>

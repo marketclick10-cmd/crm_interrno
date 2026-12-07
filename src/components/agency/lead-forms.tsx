@@ -35,6 +35,9 @@ export function ManualLeadForm({ companies, defaultCompany }: { companies: Compa
         <Field label="Email" htmlFor="email" errors={e.email}><Input id="email" name="email" type="email" /></Field>
         <Field label="Municipio" htmlFor="municipality" errors={e.municipality}><Input id="municipality" name="municipality" /></Field>
         <Field label="Código postal" htmlFor="postal_code" errors={e.postal_code}><Input id="postal_code" name="postal_code" inputMode="numeric" /></Field>
+        <Field label="Campaña" htmlFor="campaign_name" errors={e.campaign_name} hint="De qué anuncio o campaña viene. Vacío = «Sin campaña».">
+          <Input id="campaign_name" name="campaign_name" maxLength={120} />
+        </Field>
       </div>
       <Field label="¿Qué necesita?" htmlFor="need"><Textarea id="need" name="need" rows={3} /></Field>
       <p className="text-xs text-stone-500">Queda registrado como «Alta manual» y se avisa al reformista (los avisos por email llegan en la Fase 4).</p>
