@@ -21,7 +21,7 @@ export async function login(page: Page, email: string) {
   await page.getByLabel("Tu email").fill(email);
   await page.getByRole("button", { name: "Recibir código" }).click();
   await page.locator("#token").fill(await otpFor(email));
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
   // Los usuarios de ejemplo no tienen contraseña: se salta la pantalla de crearla.
   if (new URL(page.url()).pathname === "/cuenta") {

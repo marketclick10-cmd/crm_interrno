@@ -193,14 +193,14 @@ isOneToOne: true
                   ]
                 },"lead_connection_forms": {
                   Row: {
-                    "auto_detected": boolean,"company_id": string,"connection_id": string,"created_at": string,"external_form_id": string,"id": string,"is_active": boolean,"last_sync_at": string | null,"name": string | null
+                    "auto_detected": boolean,"campaign_label": string | null,"company_id": string,"connection_id": string,"created_at": string,"external_form_id": string,"id": string,"is_active": boolean,"last_sync_at": string | null,"name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_detected"?: boolean,"company_id": string,"connection_id": string,"created_at"?: string,"external_form_id": string,"id"?: string,"is_active"?: boolean,"last_sync_at"?: string | null,"name"?: string | null
+                    "auto_detected"?: boolean,"campaign_label"?: string | null,"company_id": string,"connection_id": string,"created_at"?: string,"external_form_id": string,"id"?: string,"is_active"?: boolean,"last_sync_at"?: string | null,"name"?: string | null
                   }
                   Update: {
-                    "auto_detected"?: boolean,"company_id"?: string,"connection_id"?: string,"created_at"?: string,"external_form_id"?: string,"id"?: string,"is_active"?: boolean,"last_sync_at"?: string | null,"name"?: string | null
+                    "auto_detected"?: boolean,"campaign_label"?: string | null,"company_id"?: string,"connection_id"?: string,"created_at"?: string,"external_form_id"?: string,"id"?: string,"is_active"?: boolean,"last_sync_at"?: string | null,"name"?: string | null
                   }
                   Relationships: [
                     {
@@ -271,14 +271,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "ad_id": string | null,"ad_name": string | null,"adset_id": string | null,"adset_name": string | null,"anonymized_at": string | null,"attribution_ends_at": string,"attribution_starts_at": string,"attribution_window_months": number,"campaign_id": string | null,"campaign_name": string | null,"company_id": string,"connection_id": string | null,"created_at": string,"created_by": string | null,"discard_reason": Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id": string | null,"email": string | null,"escalated_at": string | null,"external_created_at": string | null,"external_form_id": string | null,"external_id": string | null,"external_page_id": string | null,"first_response_at": string | null,"form_answers": NonNullable<Json>,"form_name": string | null,"full_name": string | null,"id": string,"is_duplicate": boolean,"is_organic": boolean | null,"last_status_change_at": string,"municipality": string | null,"phone_e164": string | null,"phone_raw": string | null,"platform": string | null,"postal_code": string | null,"provider": Database["public"]['Enums']["lead_provider"] | null,"raw_payload": Json | null,"received_at": string,"rejection_reason": Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at": string | null,"source": Database["public"]['Enums']["lead_source"],"status": Database["public"]['Enums']["lead_status"],"status_note": string | null,"updated_at": string
+                    "ad_id": string | null,"ad_name": string | null,"adset_id": string | null,"adset_name": string | null,"anonymized_at": string | null,"attribution_ends_at": string,"attribution_starts_at": string,"attribution_window_months": number,"campaign": string | null,"campaign_id": string | null,"campaign_manual": boolean,"campaign_name": string | null,"company_id": string,"connection_id": string | null,"created_at": string,"created_by": string | null,"discard_reason": Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id": string | null,"email": string | null,"escalated_at": string | null,"external_created_at": string | null,"external_form_id": string | null,"external_id": string | null,"external_page_id": string | null,"first_response_at": string | null,"form_answers": NonNullable<Json>,"form_name": string | null,"full_name": string | null,"id": string,"is_duplicate": boolean,"is_organic": boolean | null,"last_status_change_at": string,"municipality": string | null,"phone_e164": string | null,"phone_raw": string | null,"platform": string | null,"postal_code": string | null,"provider": Database["public"]['Enums']["lead_provider"] | null,"raw_payload": Json | null,"received_at": string,"rejection_reason": Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at": string | null,"source": Database["public"]['Enums']["lead_source"],"status": Database["public"]['Enums']["lead_status"],"status_note": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ad_id"?: string | null,"ad_name"?: string | null,"adset_id"?: string | null,"adset_name"?: string | null,"anonymized_at"?: string | null,"attribution_ends_at": string,"attribution_starts_at": string,"attribution_window_months": number,"campaign_id"?: string | null,"campaign_name"?: string | null,"company_id": string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discard_reason"?: Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id"?: string | null,"email"?: string | null,"escalated_at"?: string | null,"external_created_at"?: string | null,"external_form_id"?: string | null,"external_id"?: string | null,"external_page_id"?: string | null,"first_response_at"?: string | null,"form_answers"?: NonNullable<Json>,"form_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_duplicate"?: boolean,"is_organic"?: boolean | null,"last_status_change_at"?: string,"municipality"?: string | null,"phone_e164"?: string | null,"phone_raw"?: string | null,"platform"?: string | null,"postal_code"?: string | null,"provider"?: Database["public"]['Enums']["lead_provider"] | null,"raw_payload"?: Json | null,"received_at"?: string,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at"?: string | null,"source": Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_note"?: string | null,"updated_at"?: string
+                    "ad_id"?: string | null,"ad_name"?: string | null,"adset_id"?: string | null,"adset_name"?: string | null,"anonymized_at"?: string | null,"attribution_ends_at": string,"attribution_starts_at": string,"attribution_window_months": number,"campaign"?: string | null,"campaign_id"?: string | null,"campaign_manual"?: boolean,"campaign_name"?: string | null,"company_id": string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discard_reason"?: Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id"?: string | null,"email"?: string | null,"escalated_at"?: string | null,"external_created_at"?: string | null,"external_form_id"?: string | null,"external_id"?: string | null,"external_page_id"?: string | null,"first_response_at"?: string | null,"form_answers"?: NonNullable<Json>,"form_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_duplicate"?: boolean,"is_organic"?: boolean | null,"last_status_change_at"?: string,"municipality"?: string | null,"phone_e164"?: string | null,"phone_raw"?: string | null,"platform"?: string | null,"postal_code"?: string | null,"provider"?: Database["public"]['Enums']["lead_provider"] | null,"raw_payload"?: Json | null,"received_at"?: string,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at"?: string | null,"source": Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_note"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "ad_id"?: string | null,"ad_name"?: string | null,"adset_id"?: string | null,"adset_name"?: string | null,"anonymized_at"?: string | null,"attribution_ends_at"?: string,"attribution_starts_at"?: string,"attribution_window_months"?: number,"campaign_id"?: string | null,"campaign_name"?: string | null,"company_id"?: string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discard_reason"?: Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id"?: string | null,"email"?: string | null,"escalated_at"?: string | null,"external_created_at"?: string | null,"external_form_id"?: string | null,"external_id"?: string | null,"external_page_id"?: string | null,"first_response_at"?: string | null,"form_answers"?: NonNullable<Json>,"form_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_duplicate"?: boolean,"is_organic"?: boolean | null,"last_status_change_at"?: string,"municipality"?: string | null,"phone_e164"?: string | null,"phone_raw"?: string | null,"platform"?: string | null,"postal_code"?: string | null,"provider"?: Database["public"]['Enums']["lead_provider"] | null,"raw_payload"?: Json | null,"received_at"?: string,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_note"?: string | null,"updated_at"?: string
+                    "ad_id"?: string | null,"ad_name"?: string | null,"adset_id"?: string | null,"adset_name"?: string | null,"anonymized_at"?: string | null,"attribution_ends_at"?: string,"attribution_starts_at"?: string,"attribution_window_months"?: number,"campaign"?: string | null,"campaign_id"?: string | null,"campaign_manual"?: boolean,"campaign_name"?: string | null,"company_id"?: string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discard_reason"?: Database["public"]['Enums']["discard_reason"] | null,"duplicate_of_lead_id"?: string | null,"email"?: string | null,"escalated_at"?: string | null,"external_created_at"?: string | null,"external_form_id"?: string | null,"external_id"?: string | null,"external_page_id"?: string | null,"first_response_at"?: string | null,"form_answers"?: NonNullable<Json>,"form_name"?: string | null,"full_name"?: string | null,"id"?: string,"is_duplicate"?: boolean,"is_organic"?: boolean | null,"last_status_change_at"?: string,"municipality"?: string | null,"phone_e164"?: string | null,"phone_raw"?: string | null,"platform"?: string | null,"postal_code"?: string | null,"provider"?: Database["public"]['Enums']["lead_provider"] | null,"raw_payload"?: Json | null,"received_at"?: string,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reminder_sent_at"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_note"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -487,11 +487,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "audit_access":
+            "agency_delete_company":
+{ Args: { "p_company_id": string,"p_confirm_name": string }; Returns: (string)[]
+                           },
+"audit_access":
 { Args: { "p_action": string,"p_company_id": string,"p_entity_id": string,"p_entity_type": string }; Returns: undefined
                            },
-"agency_delete_company":
-{ Args: { "p_company_id": string,"p_confirm_name": string }; Returns: string[]
+"campaign_summary":
+{ Args: { "p_company_id"?: string,"p_since"?: string }; Returns: {
+              "abiertos": number,"aceptados": number,"campaign": string,"company_id": string,"total": number,"ultimo": string
+            }[]
                            },
 "commission_void":
 { Args: { "p_commission_id": string,"p_reason": string }; Returns: {
@@ -566,7 +571,9 @@ isOneToOne: false
 "attribution_ends_at": string,
 "attribution_starts_at": string,
 "attribution_window_months": number,
+"campaign": string | null,
 "campaign_id": string | null,
+"campaign_manual": boolean,
 "campaign_name": string | null,
 "company_id": string,
 "connection_id": string | null,
@@ -609,6 +616,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"lead_set_campaign":
+{ Args: { "p_campaign": string,"p_lead_id": string }; Returns: string
+                           },
 "quote_accept":
 { Args: { "p_accepted_on": string,"p_amount_net"?: number,"p_file_mime"?: string,"p_file_name"?: string,"p_file_path"?: string,"p_file_size"?: number,"p_quote_id": string }; Returns: {
               "accepted_on": string | null,
